@@ -27,4 +27,5 @@
 ## 注意
 - 不要自動 commit 或 push，先問使用者。
 - 週總結目前暫停，使用者要求才產生（介面在沒有週總結時自動隱藏週次欄與日/週切換）。
+- `index.html` 引用 data/*.js、app.js、style.css 時帶 `?v=` 版本號，`add.js`、`tags.js` 寫入資料時會自動更新；手動改 app.js 或 style.css 後執行 `node -e "require('./scripts/lib.js').bumpVersion()"`。
 - 改完 JS 後跑 `node --check`；介面修改後用 headless Edge 截圖確認（桌機 1280px、手機 375px）。

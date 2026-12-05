@@ -48,6 +48,19 @@ function fmtInline(v) {
 
 function save(file, key, header, data) {
   fs.writeFileSync(file, header + `window.${key} = ${fmt(data)};\n`);
+  bumpVersion();
+}
+
+// 更新 index.html 裡 data/*.js、assets/app.js、assets/style.css 的 ?v= 版本號，
+// 讓瀏覽器在資料更新後抓新檔，不用手動強制重新整理
+const INDEX_FILE = path.join(ROOT, 'index.html');
+function bumpVersion() {
+  if (!fs.existsSync(INDEX_FILE)) return;
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  const v = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+  const html = fs.readFileSync(INDEX_FILE, 'utf8');
+  const out = html.replace(/((?:src|href)="(?:data\/[\w-]+\.js|assets\/app\.js|assets\/style\.css))(?:\?v=\d+)?"/g, `$1?v=${v}"`);
+  if (out !== html) fs.writeFileSync(INDEX_FILE, out);
 }
 
 const tagsDb = load(TAGS_FILE, 'TAG_CONFIG');
@@ -141,6 +154,6 @@ function appendLog(category, lines) {
 }
 
 module.exports = {
-  ROOT, config, entries, weeks, saveTags, saveContent, appendLog,
+  ROOT, config, entries, weeks, saveTags, saveContent, appendLog, bumpVersion,
   KINDS, label, eachItem, textOf, mentioned, canonical, autoTagStocks, die
 };
