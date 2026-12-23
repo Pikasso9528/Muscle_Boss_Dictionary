@@ -12,7 +12,7 @@ const path = require('path');
 
 const DEFAULT_BOSS = ['5499阿布吧啦波波利利巴阿拉瓜巴凡'];
 // 轉貼候選：其他成員的長訊息，且開頭提到老大／直播／語音（同學轉貼老大直播、語音的整理）
-const RELAY_HEAD = /老大|阿布|書僮|直播|語音|逐字/;
+const RELAY_HEAD = /老大|阿布|書僮|直播|語音|逐字|重點整理|複習小學堂|教學筆記/;
 const RELAY_EXCLUDE = /^邀請你一起加入/;
 const RELAY_MIN_LEN = 40;   // 開頭有提到老大／語音的轉貼，40 字以上就算
 const LONG_LEN = 100;       // 其他長訊息（列入「未選長訊息」讓使用者掃）

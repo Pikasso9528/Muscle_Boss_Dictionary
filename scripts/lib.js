@@ -92,8 +92,11 @@ const textOf = i => [i.title, i.summary, ...(i.points || []), i.quote,
 
 // 內容提到哪些登記個股（代號需前後不是數字，避免 23300 誤判）
 // 名稱比對前先移除包含它的其他登記名稱，避免「南亞科」誤判成「南亞」
+// 也先移除含個股名稱的一般詞（例如「東南亞」不是南亞）
+const NOT_STOCK_WORDS = ['東南亞'];
 function mentioned(text) {
   const hits = [];
+  text = NOT_STOCK_WORDS.reduce((acc, w) => acc.split(w).join(''), text);
   const allWords = config.stocks.flatMap(s => [s.name, ...(s.aliases || [])].filter(Boolean).map(w => ({ s, w })));
   for (const s of config.stocks) {
     const word = [s.name, ...(s.aliases || [])].find(a => {

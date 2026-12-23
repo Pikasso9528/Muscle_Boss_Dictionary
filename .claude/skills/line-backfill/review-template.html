@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>老大教學字典補登審核</title>
+<meta name="claude:search" content="老大教學字典的補登審核頁，列出從群組聊天記錄萃取、準備寫進網站的新條目。每一天顯示新增條目全文、比對摘要與待確認疑點，可逐則標記保留或刪除、寫修改意見，最後一鍵複製審核意見。像一份可勾選的校對清單。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eef1);--mute:light-dark(#5b6670,#9fb0bb);--red:#e3120b;--slate:light-dark(#2e6f8e,#7cc0de);--panel:light-dark(#e3ecf0,#18262e);--line:light-dark(#d3dde2,#2a3b45);--warn:light-dark(#fff1d6,#3a2f14);--warnink:light-dark(#7a4b00,#ffd58a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif TC","Source Serif 4",serif;line-height:1.15;margin:0}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+button,input,textarea{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{border-bottom:3px solid var(--ink);padding:20px 0 18px}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:14px;padding:3px 10px;margin-bottom:12px}
+header h1{font-size:clamp(28px,6vw,44px)}
+header p{color:var(--mute);margin:10px 0 0}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:18px}
+.figs div{border-top:1px solid var(--line);padding-top:6px}
+.figs b{display:block;font:700 30px/1.1 "Noto Serif TC",serif}
+.figs span{font-size:13px;color:var(--mute)}
+@media(max-width:520px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header><div class="wrap">
+  <span class="tab" id="tab">待你審核</span>
+  <h1 id="h1">補登預覽</h1>
+  <p id="lede">從群組聊天記錄萃取、網站還沒收的老大教學。「先請你確認的地方」每項下面直接填你的決定；條目可標「刪除」或寫修改意見。最後按「複製審核意見」，貼回對話。審核前網站不會有任何改動。</p>
+  <div class="figs" id="figs"></div>
+</div></header>
+
+<style>
+.how{background:var(--panel);padding:14px 0;font-size:15px}
+.how ul{margin:0;padding-left:20px}
+nav.scroll{display:flex;gap:6px;padding:10px 0;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:999px}
+nav.scroll a.has{border-color:var(--slate);color:var(--slate);font-weight:600}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:2}}
+</style>
+<section class="how"><div class="wrap">
+  <ul>
+    <li id="howann"><b>原文「…」</b>、<b>應指…</b> 這類括號是整理時的註記，標成黃底；確認後我會依你的意思改成正式文字再上線。</li>
+    <li>同一天網站已經有的內容不會重複列出，這裡只有新增的部分；「略過」的天數附原因。</li>
+  </ul>
+</div></section>
+<div class="wrap"><nav class="scroll" id="nav"></nav></div>
+
+<style>
+#doubts{margin:28px 0}
+#doubts h2{font-size:24px;margin-bottom:8px}
+#doubts ol{padding-left:22px;margin:0}
+#doubts li{margin:12px 0}
+#doubts .ans{display:block;width:100%;min-height:44px;margin-top:6px;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);resize:vertical}
+</style>
+<div class="wrap"><section id="doubts"></section></div>
+
+<style>
+.day{border-top:3px solid var(--ink);margin-top:34px;padding-top:14px;scroll-margin-top:64px}
+.day h2{font-size:26px;display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+.day h2 small{font:500 15px "Noto Sans TC",sans-serif;color:var(--mute)}
+.badge{font:600 12px Inter,sans-serif;padding:2px 8px;border-radius:4px;background:var(--red);color:#fff}
+.badge.skip{background:var(--line);color:var(--ink)}
+details.rep{margin:10px 0 4px;font-size:14px;color:var(--mute)}
+details.rep summary{cursor:pointer;color:var(--slate);min-height:32px}
+details.rep div{white-space:pre-wrap;background:var(--panel);padding:10px 12px;margin-top:6px;color:var(--ink)}
+.item{border:1px solid var(--line);border-left:4px solid var(--slate);padding:14px 14px 12px;margin:14px 0;background:var(--bg)}
+.item.del{opacity:.45;border-left-color:var(--red)}
+.item.del h3{text-decoration:line-through}
+.kind{font:600 12px Inter,sans-serif;color:var(--slate)}
+.item h3{font-size:19px;margin:4px 0 6px}
+.tags{font-size:13px;color:var(--mute)}
+.item ul{margin:8px 0;padding-left:20px}
+.item li{margin:5px 0}
+.item li.sub{list-style:none;margin-left:-6px}
+mark{background:var(--warn);color:var(--warnink);padding:0 2px}
+blockquote{margin:8px 0;padding:6px 12px;border-left:3px solid var(--red);white-space:pre-wrap;font-size:15px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.ctl button{min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;cursor:pointer}
+.ctl button[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
+.ctl textarea{flex:1 1 240px;min-height:44px;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);resize:vertical}
+:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+</style>
+<main class="wrap" id="days"></main>
+
+<style>
+.bar{position:sticky;bottom:0;background:var(--ink);color:var(--bg);margin-top:40px;padding:10px 0;z-index:3}
+.bar .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar button{min-height:44px;padding:0 18px;border:0;border-radius:6px;background:var(--red);color:#fff;font-weight:600;cursor:pointer}
+.bar span{font-size:14px}
+#out{display:none;width:100%;min-height:120px;margin-top:8px;font-size:14px;color:var(--ink);background:var(--bg)}
+footer{color:var(--mute);font-size:13px;padding:16px 0 30px}
+</style>
+<div class="bar"><div class="wrap">
+  <button id="copy" type="button">複製審核意見</button>
+  <span id="stat">尚未標記任何修改</span>
+  <textarea id="out" readonly aria-label="審核意見"></textarea>
+</div></div>
+<footer class="wrap" id="foot"></footer>
+
+<script>
+{
+const D = /*DATA*/null;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hl = s => esc(s).replace(/（(原文|應指|推測|判斷)[^）]*）/g, m => '<mark>' + m + '</mark>');
+const md = s => s.replace(/\//g, '/').slice(5).replace('-', '/');
+let st = {};
+try { st = JSON.parse(localStorage.getItem('mbd-review-' + D.batch + (D.final ? '-final' : '')) || '{}'); } catch (e) {}
+const hot = window.claude?.hot;
+if (hot?.data && !Object.keys(st).length) st = hot.data;
+hot?.snapshot?.(() => st);
+const save = () => { try { localStorage.setItem('mbd-review-' + D.batch + (D.final ? '-final' : ''), JSON.stringify(st)); } catch (e) {} };
+
+if (D.final) { document.getElementById('tab').textContent = '最終版・待你確認上線'; document.getElementById('h1').textContent = D.range + ' 補登最終版'; document.getElementById('lede').textContent = '已照你的審核意見修改。下面就是會合併進網站的全部新增內容；若還要改，條目一樣可以標刪除或寫意見，按「複製審核意見」貼回對話。沒問題的話回覆「確認上線」即可。網站目前仍未改動。'; }
+if (D.final) document.getElementById('howann').textContent = '整理時的括號註記都已改成正式文字；你的決定列在下方「已照你的決定處理」。';
+if (!D.final) document.getElementById('h1').textContent = D.range + ' 補登預覽';
+const items = D.days.reduce((s, d) => s + d.items.length, 0);
+const newDays = D.days.filter(d => d.isNew).length;
+const withItems = D.days.filter(d => d.items.length).length;
+document.getElementById('figs').innerHTML = [
+  [items, '新增條目'], [withItems, '有新增的天數'], [newDays, '網站原本沒有的日期'], [D.doubts.length, D.final ? '項決定已處理' : '待你確認']
+].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('');
+
+document.getElementById('nav').innerHTML = D.days.map(d =>
+  `<a href="#d${d.date.replace(/-/g, '')}" class="${d.items.length ? 'has' : ''}">${md(d.date)}${d.items.length ? '・' + d.items.length : ''}</a>`).join('');
+
+document.getElementById('doubts').innerHTML = D.final ? '<h2>已照你的決定處理</h2><ol>' + D.doubts.map(x => `<li><b>${esc(x.date ? md(x.date) + '：' : '')}</b>${esc(x.text)}</li>`).join('') + '</ol>' : D.doubts.length ? '<h2>先請你確認的地方</h2><ol>' +
+  D.doubts.map((x, i) => `<li><b>${esc(x.date ? md(x.date) + '：' : '')}</b>${esc(x.text)}
+    <textarea class="ans" id="q-${i}" data-q="${i}" placeholder="你的決定，例如：改成 7 萬口／不補／刪掉">${esc((st['q' + i] || {}).note || '')}</textarea></li>`).join('') + '</ol>' : '';
+
+const key = (d, i) => d.date + '#' + i;
+document.getElementById('days').innerHTML = D.days.map(d => {
+  const head = `<h2 id="d${d.date.replace(/-/g, '')}">${md(d.date)}${d.title ? ' <small>' + esc(d.title) + '</small>' : ''}
+    ${d.isNew ? '<span class="badge">網站新日期</span>' : ''}${d.items.length ? '' : '<span class="badge skip">略過</span>'}</h2>`;
+  const rep = d.reports.length ? `<details class="rep"${d.items.length ? '' : ' open'}><summary>比對摘要</summary><div>${esc(d.reports.join('\n\n'))}</div></details>` : '';
+  const its = d.items.map((it, i) => {
+    const k = key(d, i), s = st[k] || {};
+    const pts = (it.points || []).map(p => `<li class="${/^\s*　?・/.test(p) ? 'sub' : ''}">${hl(p)}</li>`).join('');
+    return `<article class="item${s.del ? ' del' : ''}" data-k="${esc(k)}">
+      <div class="kind">${esc(it.kind)}${it.time ? '・' + esc(it.time) : ''}${it.src !== d.date ? '・素材 ' + md(it.src) : ''}</div>
+      <h3>${hl(it.title)}</h3>
+      <div class="tags">${(it.tags || []).map(t => '#' + esc(t)).join(' ')} ${(it.stocks || []).map(t => '$' + esc(t)).join(' ')}</div>
+      <ul>${pts}</ul>
+      ${it.quote ? `<blockquote>${esc(it.quote)}</blockquote>` : ''}
+      <div class="ctl"><button type="button" class="del" aria-pressed="${!!s.del}">刪除這則</button>
+      <textarea class="note" id="n-${esc(k)}" placeholder="修改意見（選填）">${esc(s.note || '')}</textarea></div>
+    </article>`;
+  }).join('');
+  return `<section class="day">${head}${rep}${its}</section>`;
+}).join('');
+
+const all = [];
+D.days.forEach(d => d.items.forEach((it, i) => all.push({ k: key(d, i), d, i, it })));
+const summary = () => {
+  const lines = [];
+  (D.final ? [] : D.doubts).forEach((x, i) => { const n = (st['q' + i] || {}).note; if (n && n.trim()) lines.push(`確認第${i + 1}項（${x.date ? md(x.date) : '個股'}）：${n.trim()}`); });
+  for (const x of all) {
+    const s = st[x.k] || {};
+    if (s.del) lines.push(`${md(x.d.date)} 第${x.i + 1}則「${x.it.title}」：刪除`);
+    else if (s.note && s.note.trim()) lines.push(`${md(x.d.date)} 第${x.i + 1}則「${x.it.title}」：${s.note.trim()}`);
+  }
+  return lines;
+};
+const stat = () => {
+  const n = summary().length;
+  document.getElementById('stat').textContent = n ? `已填 ${n} 項；其餘條目全部保留` : '尚未標記任何修改';
+};
+stat();
+
+document.getElementById('days').addEventListener('click', e => {
+  const b = e.target.closest('button.del'); if (!b) return;
+  const a = b.closest('.item'), k = a.dataset.k;
+  st[k] = { ...(st[k] || {}), del: !(st[k] || {}).del };
+  b.setAttribute('aria-pressed', st[k].del); a.classList.toggle('del', st[k].del);
+  save(); stat();
+});
+document.getElementById('days').addEventListener('input', e => {
+  if (!e.target.classList.contains('note')) return;
+  const k = e.target.closest('.item').dataset.k;
+  st[k] = { ...(st[k] || {}), note: e.target.value }; save(); stat();
+});
+document.getElementById('doubts').addEventListener('input', e => {
+  if (!e.target.classList.contains('ans')) return;
+  st['q' + e.target.dataset.q] = { note: e.target.value }; save(); stat();
+});
+document.getElementById('copy').addEventListener('click', async () => {
+  const l = summary();
+  const txt = (l.length ? '審核意見：\n' + l.join('\n') + '\n其餘條目全部保留。' : '全部保留，沒有修改。');
+  const out = document.getElementById('out');
+  out.value = txt; out.style.display = 'block';
+  try { await navigator.clipboard.writeText(txt); document.getElementById('stat').textContent = '已複製，貼回對話即可'; }
+  catch (err) { out.select(); document.getElementById('stat').textContent = '無法自動複製，請手動複製下方文字'; }
+});
+addEventListener('claude:export', e => e.detail.setRows('#days', all.map(x => ({
+  日期: x.d.date, 類型: x.it.kind, 標題: x.it.title, 內容: (x.it.points || []).join('\n'), 原話: x.it.quote || '',
+  審核: (st[x.k] || {}).del ? '刪除' : ((st[x.k] || {}).note || '保留') }))));
+document.getElementById('foot').textContent = `產生時間 ${D.built}・素材：LINE 群組匯出檔（${D.range}）`;
+}
+</script>
+</body>
+</html>
