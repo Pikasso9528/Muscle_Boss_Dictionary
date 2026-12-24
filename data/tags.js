@@ -42,6 +42,7 @@ window.TAG_CONFIG = {
     { code: "3081", name: "聯亞", aliases: [] },
     { code: "4749", name: "新應材", aliases: [] },
     { code: "3163", name: "波若威", aliases: [] },
-    { code: "3595", name: "山太士", aliases: [] }
+    { code: "3595", name: "山太士", aliases: [] },
+    { code: "2313", name: "華通", aliases: [] }
   ]
 };
